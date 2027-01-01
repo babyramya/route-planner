@@ -19,3 +19,10 @@ export type Stop = {
   windowEnd: number
   estimatedArrival: number
 }
+
+export type Suggestion = {
+  driverId: string
+  // All of the driver's stops, in the suggested order.
+  stopIds: string[]
+  reason: string
+}

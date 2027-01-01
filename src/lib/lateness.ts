@@ -4,3 +4,7 @@ import type { Stop } from '../types'
 export function getMinutesLate(stop: Stop): number {
   return Math.max(0, stop.estimatedArrival - stop.windowEnd)
 }
+
+export function getTotalMinutesLate(stops: Stop[]): number {
+  return stops.reduce((total, stop) => total + getMinutesLate(stop), 0)
+}

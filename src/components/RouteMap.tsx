@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { MapContainer, TileLayer } from 'react-leaflet'
 import type { Driver, Stop } from '../types'
 import { getDriverStops } from '../utils/getDriverStops'
@@ -19,10 +18,8 @@ export function RouteMap({
   selectedStopId,
   onStopClick,
 }: RouteMapProps) {
-  // Memoized so FitToStops does not refit the map when a stop is selected.
-  const visibleStops = useMemo(
-    () => drivers.flatMap((driver) => getDriverStops(stops, driver.id)),
-    [drivers, stops],
+  const visibleStops = drivers.flatMap((driver) =>
+    getDriverStops(stops, driver.id),
   )
   const selectedStop = visibleStops.find((stop) => stop.id === selectedStopId)
 

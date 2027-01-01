@@ -1,4 +1,4 @@
-import { getMinutesLate } from '../lib/lateness'
+import { getMinutesLate, getTotalMinutesLate } from '../lib/lateness'
 import type { Stop } from '../types'
 
 type RouteSummaryProps = {
@@ -7,10 +7,6 @@ type RouteSummaryProps = {
 
 export function RouteSummary({ stops }: RouteSummaryProps) {
   const lateStops = stops.filter((stop) => getMinutesLate(stop) > 0)
-  const totalMinutesLate = lateStops.reduce(
-    (total, stop) => total + getMinutesLate(stop),
-    0,
-  )
 
   return (
     <dl className="route-summary">
@@ -24,7 +20,7 @@ export function RouteSummary({ stops }: RouteSummaryProps) {
       </div>
       <div>
         <dt>Total minutes late</dt>
-        <dd>{totalMinutesLate}</dd>
+        <dd>{getTotalMinutesLate(stops)}</dd>
       </div>
     </dl>
   )

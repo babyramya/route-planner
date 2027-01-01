@@ -69,6 +69,89 @@
   font: inherit;
 }
 
+/* Last decision and undo */
+.route-changes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Shown on every focus, because the app moves focus here. */
+.route-changes:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.action-button {
+  padding: 8px 16px;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  background: none;
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+}
+
+.action-button:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.action-button:disabled,
+.action-button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Suggestions */
+.suggest-fix {
+  margin: 8px 0 16px;
+}
+
+.suggestion-error {
+  color: var(--late);
+}
+
+.suggestion-panel {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.suggestion-panel h4 {
+  margin: 12px 0 0;
+  color: var(--text-h);
+}
+
+.suggestion-panel ul {
+  margin: 4px 0 12px;
+  padding-left: 20px;
+}
+
+.suggestion-panel dl {
+  margin: 0 0 12px;
+}
+
+.suggestion-panel dl div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.suggestion-panel dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.suggestion-actions {
+  display: flex;
+  gap: 8px;
+}
+
 /* Stop list */
 .stop-list {
   flex: 1;

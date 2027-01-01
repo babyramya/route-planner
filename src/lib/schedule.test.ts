@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { drivers, stops } from '../data/sampleData'
 import type { Stop } from '../types'
 import { getDriverStops } from '../utils/getDriverStops'
-import { getMinutesLate } from './lateness'
+import { getMinutesLate, getTotalMinutesLate } from './lateness'
 import { getTravelMinutes, recalculateArrivals } from './schedule'
 
 // Test stops share one location and an 8:00–10:00 AM window unless overridden.
@@ -24,10 +24,6 @@ function createStop(overrides: Partial<Stop> = {}): Stop {
 
 function getArrivals(stops: Stop[]): number[] {
   return stops.map((stop) => stop.estimatedArrival)
-}
-
-function getTotalMinutesLate(stops: Stop[]): number {
-  return stops.reduce((total, stop) => total + getMinutesLate(stop), 0)
 }
 
 describe('getTravelMinutes', () => {
