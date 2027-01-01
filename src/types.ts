@@ -1,0 +1,19 @@
+export type Driver = {
+  id: string
+  name: string
+  color: string
+}
+
+// All times are minutes after midnight, so 9:30 AM is 570.
+export type Stop = {
+  id: string
+  driverId: string
+  customer: string
+  address: string
+  lat: number
+  lng: number
+  order: number
+  windowStart: number
+  windowEnd: number
+  estimatedArrival: number
+}
