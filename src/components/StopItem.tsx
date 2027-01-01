@@ -1,22 +1,40 @@
+import { useEffect, useRef } from 'react'
 import type { Stop } from '../types'
 import { formatTime } from '../utils/formatTime'
 
 type StopItemProps = {
   stop: Stop
+  isSelected: boolean
+  onStopClick: (stopId: string) => void
 }
 
-export function StopItem({ stop }: StopItemProps) {
+export function StopItem({ stop, isSelected, onStopClick }: StopItemProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  // Brings the stop into view when it is selected on the map.
+  useEffect(() => {
+    if (isSelected) buttonRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [isSelected])
+
   return (
     <li className="stop-item">
-      <span className="stop-number">{stop.order}</span>
-      <div>
-        <h3>{stop.customer}</h3>
-        <p>{stop.address}</p>
-        <p>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="stop-button"
+        aria-pressed={isSelected}
+        onClick={() => onStopClick(stop.id)}
+      >
+        <span className="stop-number">{stop.order}</span>
+        <span className="stop-customer">{stop.customer}</span>
+        <span className="stop-detail">{stop.address}</span>
+        <span className="stop-detail">
           Window: {formatTime(stop.windowStart)} – {formatTime(stop.windowEnd)}
-        </p>
-        <p>Estimated arrival: {formatTime(stop.estimatedArrival)}</p>
-      </div>
+        </span>
+        <span className="stop-detail">
+          Estimated arrival: {formatTime(stop.estimatedArrival)}
+        </span>
+      </button>
     </li>
   )
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import './App.css'
 import { DriverFilter } from './components/DriverFilter'
 import { RouteMap } from './components/RouteMap'
@@ -7,11 +7,29 @@ import { drivers, stops } from './data/sampleData'
 
 function App() {
   const [selectedDriverId, setSelectedDriverId] = useState('all')
+  const [selectedStopId, setSelectedStopId] = useState<string | null>(null)
 
-  const visibleDrivers =
-    selectedDriverId === 'all'
-      ? drivers
-      : drivers.filter((driver) => driver.id === selectedDriverId)
+  // Memoized so the map refits only when the filter changes, not on selection.
+  const visibleDrivers = useMemo(
+    () =>
+      selectedDriverId === 'all'
+        ? drivers
+        : drivers.filter((driver) => driver.id === selectedDriverId),
+    [selectedDriverId],
+  )
+
+  // Clicking the selected stop again clears the selection.
+  function handleStopClick(stopId: string) {
+    setSelectedStopId(stopId === selectedStopId ? null : stopId)
+  }
+
+  function handleDriverChange(driverId: string) {
+    setSelectedDriverId(driverId)
+
+    const selectedStop = stops.find((stop) => stop.id === selectedStopId)
+    const isHidden = driverId !== 'all' && selectedStop?.driverId !== driverId
+    if (isHidden) setSelectedStopId(null)
+  }
 
   return (
     <div className="app">
@@ -23,11 +41,21 @@ function App() {
           <DriverFilter
             drivers={drivers}
             selectedDriverId={selectedDriverId}
-            onChange={setSelectedDriverId}
+            onChange={handleDriverChange}
           />
-          <StopList drivers={visibleDrivers} stops={stops} />
+          <StopList
+            drivers={visibleDrivers}
+            stops={stops}
+            selectedStopId={selectedStopId}
+            onStopClick={handleStopClick}
+          />
         </div>
-        <RouteMap drivers={visibleDrivers} stops={stops} />
+        <RouteMap
+          drivers={visibleDrivers}
+          stops={stops}
+          selectedStopId={selectedStopId}
+          onStopClick={handleStopClick}
+        />
       </main>
     </div>
   )

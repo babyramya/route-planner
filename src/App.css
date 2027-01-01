@@ -70,14 +70,45 @@
 }
 
 .stop-item {
-  position: relative;
-  padding: 12px 0 12px 32px;
   border-top: 1px solid var(--border);
+}
+
+.stop-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 12px 12px 12px 40px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin: 16px;
+}
+
+.stop-button:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.stop-button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 4px 0 var(--accent);
+}
+
+.stop-customer,
+.stop-detail {
+  display: block;
+}
+
+.stop-customer {
+  color: var(--text-h);
+  font-weight: 600;
 }
 
 .stop-number {
   position: absolute;
-  left: 0;
+  left: 16px;
   color: var(--text-h);
   font-weight: 600;
 }
@@ -106,13 +137,18 @@
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  /* The size comes from the marker's iconSize. */
+  width: 100%;
+  height: 100%;
   border: 2px solid #fff;
   border-radius: 50%;
   color: #fff;
   font-size: 14px;
   font-weight: 700;
+}
+
+.stop-marker-selected {
+  font-size: 18px;
 }
 
 /* Phone: map above the list, and the whole page scrolls */
