@@ -1,4 +1,5 @@
 import { askGemini, GeminiError } from '../server/askGemini.js'
+import { isOverLimit } from '../server/rateLimit.js'
 import { drivers, stops as sampleStops } from '../src/data/sampleData.js'
 import { recalculateArrivals } from '../src/lib/schedule.js'
 import type { Driver, Stop } from '../src/types.js'
@@ -42,6 +43,12 @@ export async function POST(request: Request): Promise<Response> {
   const body: unknown = await request.json().catch(() => null)
   const route = readRoute(body)
   if (!route) return errorResponse(400, 'Unknown driver or stop order.')
+
+  // Vercel sets this header, so a visitor cannot fake it.
+  const visitor = request.headers.get('x-real-ip') ?? 'unknown'
+  if (isOverLimit(visitor)) {
+    return errorResponse(429, 'Too many requests. Try again in a minute.')
+  }
 
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {

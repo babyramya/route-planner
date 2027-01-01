@@ -58,7 +58,7 @@ describe('getSuggestion', () => {
   })
 
   test.each([
-    { status: 429, message: /free AI limit/ },
+    { status: 429, message: /AI limit/ },
     { status: 503, message: /is busy/ },
     { status: 504, message: /took too long/ },
     { status: 502, message: /not available/ },

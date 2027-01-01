@@ -7,7 +7,7 @@ import { validateSuggestion } from './validateSuggestion'
 const TIMEOUT_MS = 19_000
 
 const fallbackMessages = {
-  limit: 'The free AI limit was reached, so the local helper was used.',
+  limit: 'The AI limit was reached, so the local helper was used.',
   timeout: 'The AI took too long, so the local helper was used.',
   busy: 'The AI is busy, so the local helper was used.',
   invalid:

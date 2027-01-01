@@ -25,14 +25,28 @@ function getAskedModels() {
   return createMock.mock.calls.map(([params]) => params.model)
 }
 
-function send(body: string): Promise<Response> {
+// Each request is from a new visitor by default, so tests do not share a limit.
+let visitorCount = 0
+
+function send(
+  body: string,
+  visitor = `visitor-${++visitorCount}`,
+): Promise<Response> {
   return POST(
-    new Request('http://localhost/api/suggest', { method: 'POST', body }),
+    new Request('http://localhost/api/suggest', {
+      method: 'POST',
+      headers: { 'x-real-ip': visitor },
+      body,
+    }),
   )
 }
 
-function sendOrder(stopIds: unknown = currentOrder, driverId = 'driver-1') {
-  return send(JSON.stringify({ driverId, stopIds }))
+function sendOrder(
+  stopIds: unknown = currentOrder,
+  driverId = 'driver-1',
+  visitor?: string,
+) {
+  return send(JSON.stringify({ driverId, stopIds }), visitor)
 }
 
 beforeEach(() => {
@@ -42,6 +56,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
   createMock.mockReset()
@@ -168,6 +183,23 @@ describe('POST /api/suggest', () => {
     expect(response.status).toBe(429)
     expect(await response.text()).not.toContain('Secret details')
     expect(getAskedModels()).toEqual([mainModel])
+  })
+
+  test('limits each visitor to 5 requests a minute', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    // Later than any other test, so a new minute starts here.
+    vi.setSystemTime(Date.now() + 120_000)
+    createMock.mockResolvedValue({ output_text: JSON.stringify(goodAnswer) })
+    const sendFrom = async (visitor: string) =>
+      (await sendOrder(currentOrder, 'driver-1', visitor)).status
+
+    for (let i = 0; i < 5; i++) expect(await sendFrom('busy')).toBe(200)
+    expect(await sendFrom('busy')).toBe(429)
+    expect(createMock).toHaveBeenCalledTimes(5)
+    expect(await sendFrom('other')).toBe(200)
+
+    vi.setSystemTime(Date.now() + 60_000)
+    expect(await sendFrom('busy')).toBe(200)
   })
 
   test('returns 504 if Gemini is too slow', async () => {
