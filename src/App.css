@@ -82,14 +82,37 @@
   font-weight: 600;
 }
 
-/* Map placeholder */
-.map-placeholder {
+/* Map: fills its grid row, so it is as tall as the stops panel */
+.route-map {
   grid-area: map;
-  display: grid;
-  place-items: center;
+  box-sizing: border-box;
   margin: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
+  overflow: hidden;
+}
+
+.route-map .leaflet-container {
+  height: 100%;
+}
+
+/* The map's own outline would be cut off, so the outline goes on its box. */
+.route-map:has(.leaflet-container:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stop-marker {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* Phone: map above the list, and the whole page scrolls */
@@ -106,7 +129,7 @@
       'stops';
   }
 
-  .map-placeholder {
+  .route-map {
     margin-bottom: 0;
   }
 }

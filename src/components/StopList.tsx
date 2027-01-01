@@ -1,4 +1,5 @@
 import type { Driver, Stop } from '../types'
+import { getDriverStops } from '../utils/getDriverStops'
 import { DriverStops } from './DriverStops'
 
 type StopListProps = {
@@ -14,9 +15,7 @@ export function StopList({ drivers, stops }: StopListProps) {
         <DriverStops
           key={driver.id}
           driver={driver}
-          stops={stops
-            .filter((stop) => stop.driverId === driver.id)
-            .sort((a, b) => a.order - b.order)}
+          stops={getDriverStops(stops, driver.id)}
         />
       ))}
     </section>

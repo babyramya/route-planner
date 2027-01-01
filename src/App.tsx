@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import { DriverFilter } from './components/DriverFilter'
-import { MapPlaceholder } from './components/MapPlaceholder'
+import { RouteMap } from './components/RouteMap'
 import { StopList } from './components/StopList'
 import { drivers, stops } from './data/sampleData'
 
@@ -27,7 +27,7 @@ function App() {
           />
           <StopList drivers={visibleDrivers} stops={stops} />
         </div>
-        <MapPlaceholder />
+        <RouteMap drivers={visibleDrivers} stops={stops} />
       </main>
     </div>
   )
