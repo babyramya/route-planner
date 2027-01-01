@@ -1,12 +1,12 @@
 # AI Delivery Route Planner
 
+**Live link:** https://route-planner-my-project-5234.vercel.app
+
+![The route planner, with a list of stops on the left and a map of three drivers' routes on the right](docs/screenshot.png)
+
 A web app that helps a dispatcher spot late deliveries and fix them. It shows each driver's stops on a map and in a list. When a route has late stops, the dispatcher can ask for a better order, then approve or reject it.
 
 **All the data is made up.** The drivers, customers, street numbers and delivery times are invented. The Atlanta street names are real, and the map positions are approximate.
-
-**Live link:** _add the link here_
-
-**Screenshot:** _add a screenshot here_
 
 ## Features
 
