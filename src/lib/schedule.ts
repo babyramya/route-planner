@@ -4,7 +4,7 @@ const EARTH_RADIUS_MILES = 3958.8
 // Roads are longer than the straight line between two stops.
 const ROAD_FACTOR = 1.3
 const SPEED_MPH = 25
-const SERVICE_MINUTES = 10
+export const SERVICE_MINUTES = 10
 
 function toRadians(degrees: number): number {
   return (degrees * Math.PI) / 180

@@ -1,4 +1,5 @@
 import { getTotalMinutesLate } from '../lib/lateness'
+import { sourceLabels } from '../lib/sourceLabels'
 import type { Proposal, SuggestionRequest } from '../state/routeReducer'
 import type { Driver, Stop } from '../types'
 import { SuggestionPanel } from './SuggestionPanel'
@@ -34,8 +35,13 @@ export function SuggestFix({
       : null
 
   let statusText = ''
-  if (isLoading) statusText = 'Looking for a better order…'
-  if (driverProposal) statusText = 'Suggestion ready to review.'
+  if (isLoading) statusText = 'Asking AI...'
+  if (driverProposal) {
+    statusText = `Suggestion ready to review. Source: ${sourceLabels[driverProposal.source]}.`
+    if (driverProposal.fallbackMessage) {
+      statusText += ` ${driverProposal.fallbackMessage}`
+    }
+  }
 
   return (
     <div className="suggest-fix">

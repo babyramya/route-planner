@@ -20,9 +20,14 @@ export type Stop = {
   estimatedArrival: number
 }
 
+export type SuggestionSource = 'ai' | 'local'
+
 export type Suggestion = {
   driverId: string
   // All of the driver's stops, in the suggested order.
   stopIds: string[]
   reason: string
+  source: SuggestionSource
+  // Why the local helper was used instead of AI.
+  fallbackMessage?: string
 }

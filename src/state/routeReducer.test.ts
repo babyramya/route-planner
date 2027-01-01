@@ -13,12 +13,15 @@ const mayaSuggestion: Suggestion = {
   driverId: maya.id,
   stopIds: ['stop-4', 'stop-1', 'stop-2', 'stop-3', 'stop-5', 'stop-6', 'stop-7', 'stop-8'],
   reason: 'Maya reason',
+  source: 'ai',
 }
 
 const andreSuggestion: Suggestion = {
   driverId: andre.id,
   stopIds: ['stop-13', 'stop-9', 'stop-10', 'stop-11', 'stop-12', 'stop-14', 'stop-15', 'stop-16'],
   reason: 'Andre reason',
+  source: 'local',
+  fallbackMessage: 'The AI failed.',
 }
 
 const requestMaya: RouteAction = {
@@ -74,6 +77,28 @@ describe('requesting a suggestion', () => {
     expect(state.request).toMatchObject({
       status: 'error',
       driverId: maya.id,
+    })
+  })
+
+  test('a proposal keeps its source and fallback message', () => {
+    expect(proposedState.proposal?.source).toBe('ai')
+    expect(proposedState.proposal?.fallbackMessage).toBeUndefined()
+    expect(run(initialState, requestAndre, receiveAndre).proposal).toMatchObject({
+      source: 'local',
+      fallbackMessage: 'The AI failed.',
+    })
+  })
+
+  test('an invalid local suggestion also says why AI was not used', () => {
+    const state = run(initialState, requestAndre, {
+      type: 'suggestionReceived',
+      driver: andre,
+      suggestion: { ...andreSuggestion, stopIds: ['stop-13'] },
+    })
+
+    expect(state.request).toMatchObject({
+      status: 'error',
+      message: 'The AI failed. The suggestion is missing a stop.',
     })
   })
 
@@ -147,6 +172,20 @@ describe('undo', () => {
       )
     },
   )
+
+  test('restores the source and fallback message', () => {
+    const state = run(
+      initialState,
+      requestAndre,
+      receiveAndre,
+      { type: 'approved' },
+      { type: 'undone' },
+    )
+    expect(state.proposal).toMatchObject({
+      source: 'local',
+      fallbackMessage: 'The AI failed.',
+    })
+  })
 
   test('undoes several decisions, newest first', () => {
     const mayaApproved = run(proposedState, { type: 'approved' })

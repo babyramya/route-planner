@@ -1,11 +1,13 @@
 import { validateSuggestion } from '../lib/validateSuggestion'
-import type { Driver, Stop, Suggestion } from '../types'
+import type { Driver, Stop, Suggestion, SuggestionSource } from '../types'
 import { getDriverStops } from '../utils/getDriverStops'
 
 // A validated suggestion, waiting for the dispatcher's decision.
 export type Proposal = {
   driverId: string
   reason: string
+  source: SuggestionSource
+  fallbackMessage?: string
   newRoute: Stop[]
 }
 
@@ -57,9 +59,12 @@ function receiveSuggestion(
   const result = validateSuggestion(suggestion, driver, driverStops)
 
   if (!result.isValid) {
+    const message = suggestion.fallbackMessage
+      ? `${suggestion.fallbackMessage} ${result.error}`
+      : result.error
     return {
       ...state,
-      request: { status: 'error', driverId: driver.id, message: result.error },
+      request: { status: 'error', driverId: driver.id, message },
     }
   }
 
@@ -69,6 +74,8 @@ function receiveSuggestion(
     proposal: {
       driverId: driver.id,
       reason: suggestion.reason,
+      source: suggestion.source,
+      fallbackMessage: suggestion.fallbackMessage,
       newRoute: result.newRoute,
     },
   }

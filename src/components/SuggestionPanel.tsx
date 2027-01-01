@@ -1,4 +1,5 @@
 import { getTotalMinutesLate } from '../lib/lateness'
+import { sourceLabels } from '../lib/sourceLabels'
 import type { Proposal } from '../state/routeReducer'
 import type { Driver, Stop } from '../types'
 
@@ -28,6 +29,8 @@ export function SuggestionPanel({
   return (
     <section className="suggestion-panel" aria-labelledby={headingId}>
       <h3 id={headingId}>Suggested fix for {driver.name}</h3>
+      <p>Source: {sourceLabels[proposal.source]}</p>
+      {proposal.fallbackMessage && <p>{proposal.fallbackMessage}</p>}
       <p>{proposal.reason}</p>
       <h4>Stops that move</h4>
       <ul>

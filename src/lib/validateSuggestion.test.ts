@@ -38,7 +38,7 @@ const route = recalculateArrivals(
 
 function validate(stopIds: string[], stops = route, driverId = driver.id) {
   return validateSuggestion(
-    { driverId, stopIds, reason: 'Test reason' },
+    { driverId, stopIds, reason: 'Test reason', source: 'ai' },
     driver,
     stops,
   )

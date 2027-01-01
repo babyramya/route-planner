@@ -1,62 +1,74 @@
 import type { Driver, Stop, Suggestion } from '../types'
-import { getTotalMinutesLate } from './lateness'
-import { recalculateArrivals } from './schedule'
+import { isAiAnswer } from './isAiAnswer'
+import { findBestMove } from './localHelper'
+import { validateSuggestion } from './validateSuggestion'
 
-const DELAY_MS = 600
+// Longer than the server's own limit, so its timeout error arrives first.
+const TIMEOUT_MS = 19_000
 
-function moveStop(stops: Stop[], from: number, to: number): Stop[] {
-  const newStops = stops.filter((_, index) => index !== from)
-  newStops.splice(to, 0, stops[from])
-  return newStops
+const fallbackMessages = {
+  limit: 'The free AI limit was reached, so the local helper was used.',
+  timeout: 'The AI took too long, so the local helper was used.',
+  busy: 'The AI is busy, so the local helper was used.',
+  invalid:
+    "The AI's order was not valid or did not reduce late minutes, so the local helper was used.",
+  unavailable: 'The AI is not available, so the local helper was used.',
 }
 
-// Fewer late minutes is better. If equal, finishing the route earlier is better.
-function isBetterRoute(route: Stop[], best: Stop[]): boolean {
-  const lateDifference = getTotalMinutesLate(route) - getTotalMinutesLate(best)
-  if (lateDifference !== 0) return lateDifference < 0
+type FallbackReason = keyof typeof fallbackMessages
 
-  return (
-    route[route.length - 1].estimatedArrival <
-    best[best.length - 1].estimatedArrival
-  )
+function getFailureReason(status: number): FallbackReason {
+  if (status === 429) return 'limit'
+  if (status === 503) return 'busy'
+  if (status === 504) return 'timeout'
+  return 'unavailable'
 }
 
-// Tries moving each stop to every other position and keeps the best route.
-function findBestMove(driver: Driver, stops: Stop[]): Suggestion {
-  const minutesBefore = getTotalMinutesLate(stops)
-  let bestRoute = stops
-  let reason = 'Moving one stop does not reduce late minutes.'
+// Returns a valid AI suggestion, or the reason there is none.
+async function askAi(
+  driver: Driver,
+  stops: Stop[],
+): Promise<Suggestion | FallbackReason> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS)
+  try {
+    const response = await fetch('/api/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        driverId: driver.id,
+        stopIds: stops.map((stop) => stop.id),
+      }),
+      signal,
+    })
+    if (!response.ok) return getFailureReason(response.status)
 
-  for (let from = 0; from < stops.length; from++) {
-    for (let to = 0; to < stops.length; to++) {
-      if (from === to) continue
+    const answer: unknown = await response.json()
+    if (!isAiAnswer(answer)) return 'invalid'
 
-      const route = recalculateArrivals(
-        moveStop(stops, from, to),
-        driver.startTime,
-      )
-      const minutesAfter = getTotalMinutesLate(route)
-
-      if (minutesAfter < minutesBefore && isBetterRoute(route, bestRoute)) {
-        bestRoute = route
-        reason = `Moving ${stops[from].customer} from stop ${from + 1} to stop ${to + 1} cuts late time from ${minutesBefore} to ${minutesAfter} minutes.`
-      }
+    const suggestion: Suggestion = {
+      driverId: driver.id,
+      stopIds: answer.stopIds,
+      reason: answer.reason,
+      source: 'ai',
     }
-  }
-
-  return {
-    driverId: driver.id,
-    stopIds: bestRoute.map((stop) => stop.id),
-    reason,
+    const result = validateSuggestion(suggestion, driver, stops)
+    return result.isValid ? suggestion : 'invalid'
+  } catch {
+    return signal.aborted ? 'timeout' : 'unavailable'
   }
 }
 
+// Asks the AI first and uses the local helper if that fails.
 // Expects the driver's stops in route order.
-// Returns the current order if no move helps. validateSuggestion rejects that.
 export async function getSuggestion(
   driver: Driver,
   stops: Stop[],
 ): Promise<Suggestion> {
-  await new Promise((resolve) => setTimeout(resolve, DELAY_MS))
-  return findBestMove(driver, stops)
+  const result = await askAi(driver, stops)
+  if (typeof result !== 'string') return result
+
+  return {
+    ...findBestMove(driver, stops),
+    fallbackMessage: fallbackMessages[result],
+  }
 }
