@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { getMinutesLate } from '../lib/lateness'
 import type { Stop } from '../types'
 import { formatTime } from '../utils/formatTime'
 
@@ -9,6 +10,8 @@ type StopItemProps = {
 }
 
 export function StopItem({ stop, isSelected, onStopClick }: StopItemProps) {
+  const minutesLate = getMinutesLate(stop)
+  const isLate = minutesLate > 0
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   // Brings the stop into view when it is selected on the map.
@@ -31,9 +34,14 @@ export function StopItem({ stop, isSelected, onStopClick }: StopItemProps) {
         <span className="stop-detail">
           Window: {formatTime(stop.windowStart)} – {formatTime(stop.windowEnd)}
         </span>
-        <span className="stop-detail">
+        <span className={isLate ? 'stop-detail stop-late' : 'stop-detail'}>
           Estimated arrival: {formatTime(stop.estimatedArrival)}
         </span>
+        {isLate && (
+          <strong className="stop-detail stop-late">
+            {minutesLate} min late
+          </strong>
+        )}
       </button>
     </li>
   )

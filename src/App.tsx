@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import './App.css'
 import { DriverFilter } from './components/DriverFilter'
 import { RouteMap } from './components/RouteMap'
+import { RouteSummary } from './components/RouteSummary'
 import { StopList } from './components/StopList'
 import { drivers, stops } from './data/sampleData'
 
@@ -17,6 +18,11 @@ function App() {
         : drivers.filter((driver) => driver.id === selectedDriverId),
     [selectedDriverId],
   )
+
+  const visibleStops =
+    selectedDriverId === 'all'
+      ? stops
+      : stops.filter((stop) => stop.driverId === selectedDriverId)
 
   // Clicking the selected stop again clears the selection.
   function handleStopClick(stopId: string) {
@@ -35,6 +41,7 @@ function App() {
     <div className="app">
       <header className="app-header">
         <h1>Route Planner</h1>
+        <RouteSummary stops={visibleStops} />
       </header>
       <main className="app-main">
         <div className="stops-panel">

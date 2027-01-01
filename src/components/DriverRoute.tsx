@@ -1,5 +1,6 @@
 import { divIcon } from 'leaflet'
 import { Marker, Polyline } from 'react-leaflet'
+import { getMinutesLate } from '../lib/lateness'
 import type { Driver, Stop } from '../types'
 
 type DriverRouteProps = {
@@ -9,15 +10,15 @@ type DriverRouteProps = {
   onStopClick: (stopId: string) => void
 }
 
-function createStopIcon(order: number, color: string, isSelected: boolean) {
+function createStopIcon(stop: Stop, color: string, isSelected: boolean) {
   const size = isSelected ? 40 : 28
-  const className = isSelected
-    ? 'stop-marker stop-marker-selected'
-    : 'stop-marker'
+  const classNames = ['stop-marker']
+  if (isSelected) classNames.push('stop-marker-selected')
+  if (getMinutesLate(stop) > 0) classNames.push('stop-marker-late')
 
   return divIcon({
     className: '',
-    html: `<div class="${className}" style="background-color: ${color}">${order}</div>`,
+    html: `<div class="${classNames.join(' ')}" style="background-color: ${color}">${stop.order}</div>`,
     iconSize: [size, size],
   })
 }
@@ -44,7 +45,7 @@ export function DriverRoute({
           <Marker
             key={stop.id}
             position={[stop.lat, stop.lng]}
-            icon={createStopIcon(stop.order, driver.color, isSelected)}
+            icon={createStopIcon(stop, driver.color, isSelected)}
             zIndexOffset={isSelected ? 1000 : 0}
             eventHandlers={{ click: () => onStopClick(stop.id) }}
             keyboard={false}
