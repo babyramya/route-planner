@@ -5,13 +5,29 @@ const time = (hours: number, minutes: number) => hours * 60 + minutes
 
 // No driver is red, because red marks late stops.
 export const drivers: Driver[] = [
-  { id: 'driver-1', name: 'Maya Brooks', color: '#1d4ed8' },
-  { id: 'driver-2', name: 'Andre Lewis', color: '#7e22ce' },
-  { id: 'driver-3', name: 'Sofia Chen', color: '#0f766e' },
+  {
+    id: 'driver-1',
+    name: 'Maya Brooks',
+    color: '#1d4ed8',
+    startTime: time(8, 15),
+  },
+  {
+    id: 'driver-2',
+    name: 'Andre Lewis',
+    color: '#7e22ce',
+    startTime: time(8, 30),
+  },
+  {
+    id: 'driver-3',
+    name: 'Sofia Chen',
+    color: '#0f766e',
+    startTime: time(8, 30),
+  },
 ]
 
 // Customers and street numbers are made up, and coordinates are approximate.
 // Exactly 4 stops are late: stop-4, stop-7, stop-13 and stop-22.
+// Arrivals must match recalculateArrivals. The tests check this.
 export const stops: Stop[] = [
   // Maya Brooks: Midtown and Buckhead
   {
@@ -24,7 +40,7 @@ export const stops: Stop[] = [
     order: 1,
     windowStart: time(8, 0),
     windowEnd: time(9, 0),
-    estimatedArrival: time(8, 30),
+    estimatedArrival: time(8, 15),
   },
   {
     id: 'stop-2',
@@ -34,9 +50,9 @@ export const stops: Stop[] = [
     lat: 33.7779,
     lng: -84.3822,
     order: 2,
-    windowStart: time(8, 30),
-    windowEnd: time(9, 30),
-    estimatedArrival: time(9, 5),
+    windowStart: time(8, 0),
+    windowEnd: time(9, 0),
+    estimatedArrival: time(8, 26),
   },
   {
     id: 'stop-3',
@@ -46,9 +62,9 @@ export const stops: Stop[] = [
     lat: 33.7915,
     lng: -84.3721,
     order: 3,
-    windowStart: time(9, 0),
-    windowEnd: time(10, 0),
-    estimatedArrival: time(9, 40),
+    windowStart: time(8, 0),
+    windowEnd: time(9, 0),
+    estimatedArrival: time(8, 39),
   },
   {
     id: 'stop-4',
@@ -58,9 +74,9 @@ export const stops: Stop[] = [
     lat: 33.7975,
     lng: -84.369,
     order: 4,
-    windowStart: time(9, 0),
-    windowEnd: time(10, 0),
-    estimatedArrival: time(10, 20),
+    windowStart: time(8, 0),
+    windowEnd: time(8, 30),
+    estimatedArrival: time(8, 50),
   },
   {
     id: 'stop-5',
@@ -70,9 +86,9 @@ export const stops: Stop[] = [
     lat: 33.81,
     lng: -84.3945,
     order: 5,
-    windowStart: time(10, 0),
-    windowEnd: time(11, 30),
-    estimatedArrival: time(10, 55),
+    windowStart: time(9, 0),
+    windowEnd: time(10, 0),
+    estimatedArrival: time(9, 5),
   },
   {
     id: 'stop-6',
@@ -82,9 +98,9 @@ export const stops: Stop[] = [
     lat: 33.8265,
     lng: -84.387,
     order: 6,
-    windowStart: time(11, 0),
-    windowEnd: time(12, 0),
-    estimatedArrival: time(11, 30),
+    windowStart: time(9, 0),
+    windowEnd: time(10, 0),
+    estimatedArrival: time(9, 19),
   },
   {
     id: 'stop-7',
@@ -94,9 +110,9 @@ export const stops: Stop[] = [
     lat: 33.8418,
     lng: -84.3802,
     order: 7,
-    windowStart: time(11, 0),
-    windowEnd: time(12, 0),
-    estimatedArrival: time(12, 10),
+    windowStart: time(8, 30),
+    windowEnd: time(9, 23),
+    estimatedArrival: time(9, 33),
   },
   {
     id: 'stop-8',
@@ -106,9 +122,9 @@ export const stops: Stop[] = [
     lat: 33.848,
     lng: -84.359,
     order: 8,
-    windowStart: time(12, 0),
-    windowEnd: time(13, 30),
-    estimatedArrival: time(12, 45),
+    windowStart: time(9, 30),
+    windowEnd: time(10, 30),
+    estimatedArrival: time(9, 47),
   },
 
   // Andre Lewis: Inman Park, East Atlanta and toward Decatur
@@ -122,7 +138,7 @@ export const stops: Stop[] = [
     order: 1,
     windowStart: time(8, 0),
     windowEnd: time(9, 0),
-    estimatedArrival: time(8, 40),
+    estimatedArrival: time(8, 30),
   },
   {
     id: 'stop-10',
@@ -132,9 +148,9 @@ export const stops: Stop[] = [
     lat: 33.7612,
     lng: -84.359,
     order: 2,
-    windowStart: time(9, 0),
-    windowEnd: time(10, 0),
-    estimatedArrival: time(9, 15),
+    windowStart: time(8, 30),
+    windowEnd: time(9, 30),
+    estimatedArrival: time(8, 43),
   },
   {
     id: 'stop-11',
@@ -144,9 +160,9 @@ export const stops: Stop[] = [
     lat: 33.7755,
     lng: -84.3527,
     order: 3,
-    windowStart: time(9, 0),
-    windowEnd: time(10, 30),
-    estimatedArrival: time(9, 50),
+    windowStart: time(8, 30),
+    windowEnd: time(10, 0),
+    estimatedArrival: time(8, 56),
   },
   {
     id: 'stop-12',
@@ -156,9 +172,9 @@ export const stops: Stop[] = [
     lat: 33.766,
     lng: -84.3493,
     order: 4,
-    windowStart: time(10, 0),
-    windowEnd: time(11, 0),
-    estimatedArrival: time(10, 25),
+    windowStart: time(9, 0),
+    windowEnd: time(10, 0),
+    estimatedArrival: time(9, 8),
   },
   {
     id: 'stop-13',
@@ -168,9 +184,9 @@ export const stops: Stop[] = [
     lat: 33.7405,
     lng: -84.346,
     order: 5,
-    windowStart: time(10, 0),
-    windowEnd: time(11, 0),
-    estimatedArrival: time(11, 35),
+    windowStart: time(8, 0),
+    windowEnd: time(8, 49),
+    estimatedArrival: time(9, 24),
   },
   {
     id: 'stop-14',
@@ -180,9 +196,9 @@ export const stops: Stop[] = [
     lat: 33.7525,
     lng: -84.3235,
     order: 6,
-    windowStart: time(11, 30),
-    windowEnd: time(12, 30),
-    estimatedArrival: time(12, 5),
+    windowStart: time(9, 30),
+    windowEnd: time(10, 30),
+    estimatedArrival: time(9, 39),
   },
   {
     id: 'stop-15',
@@ -192,9 +208,9 @@ export const stops: Stop[] = [
     lat: 33.76,
     lng: -84.306,
     order: 7,
-    windowStart: time(12, 0),
-    windowEnd: time(13, 0),
-    estimatedArrival: time(12, 40),
+    windowStart: time(9, 30),
+    windowEnd: time(10, 30),
+    estimatedArrival: time(9, 53),
   },
   {
     id: 'stop-16',
@@ -204,9 +220,9 @@ export const stops: Stop[] = [
     lat: 33.7762,
     lng: -84.304,
     order: 8,
-    windowStart: time(13, 0),
-    windowEnd: time(14, 0),
-    estimatedArrival: time(13, 15),
+    windowStart: time(10, 0),
+    windowEnd: time(11, 0),
+    estimatedArrival: time(10, 7),
   },
 
   // Sofia Chen: Downtown, West End and Westside
@@ -220,7 +236,7 @@ export const stops: Stop[] = [
     order: 1,
     windowStart: time(8, 0),
     windowEnd: time(9, 0),
-    estimatedArrival: time(8, 35),
+    estimatedArrival: time(8, 30),
   },
   {
     id: 'stop-18',
@@ -232,7 +248,7 @@ export const stops: Stop[] = [
     order: 2,
     windowStart: time(8, 30),
     windowEnd: time(9, 30),
-    estimatedArrival: time(9, 10),
+    estimatedArrival: time(8, 43),
   },
   {
     id: 'stop-19',
@@ -242,9 +258,9 @@ export const stops: Stop[] = [
     lat: 33.7382,
     lng: -84.4155,
     order: 3,
-    windowStart: time(9, 0),
-    windowEnd: time(10, 0),
-    estimatedArrival: time(9, 45),
+    windowStart: time(8, 30),
+    windowEnd: time(9, 30),
+    estimatedArrival: time(8, 56),
   },
   {
     id: 'stop-20',
@@ -254,9 +270,9 @@ export const stops: Stop[] = [
     lat: 33.729,
     lng: -84.441,
     order: 4,
-    windowStart: time(10, 0),
-    windowEnd: time(11, 0),
-    estimatedArrival: time(10, 25),
+    windowStart: time(9, 15),
+    windowEnd: time(10, 15),
+    estimatedArrival: time(9, 11),
   },
   {
     id: 'stop-21',
@@ -266,9 +282,9 @@ export const stops: Stop[] = [
     lat: 33.7445,
     lng: -84.4415,
     order: 5,
-    windowStart: time(10, 30),
-    windowEnd: time(11, 30),
-    estimatedArrival: time(11, 0),
+    windowStart: time(9, 0),
+    windowEnd: time(10, 0),
+    estimatedArrival: time(9, 28),
   },
   {
     id: 'stop-22',
@@ -278,9 +294,9 @@ export const stops: Stop[] = [
     lat: 33.7722,
     lng: -84.423,
     order: 6,
-    windowStart: time(11, 0),
-    windowEnd: time(12, 0),
-    estimatedArrival: time(12, 15),
+    windowStart: time(8, 30),
+    windowEnd: time(9, 30),
+    estimatedArrival: time(9, 45),
   },
   {
     id: 'stop-23',
@@ -290,9 +306,9 @@ export const stops: Stop[] = [
     lat: 33.784,
     lng: -84.4115,
     order: 7,
-    windowStart: time(12, 0),
-    windowEnd: time(13, 30),
-    estimatedArrival: time(12, 45),
+    windowStart: time(9, 30),
+    windowEnd: time(11, 0),
+    estimatedArrival: time(9, 58),
   },
   {
     id: 'stop-24',
@@ -302,8 +318,8 @@ export const stops: Stop[] = [
     lat: 33.8075,
     lng: -84.426,
     order: 8,
-    windowStart: time(13, 0),
-    windowEnd: time(14, 0),
-    estimatedArrival: time(13, 20),
+    windowStart: time(10, 0),
+    windowEnd: time(11, 0),
+    estimatedArrival: time(10, 14),
   },
 ]

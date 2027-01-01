@@ -1,10 +1,12 @@
+// All times are minutes after midnight, so 9:30 AM is 570.
+
 export type Driver = {
   id: string
   name: string
   color: string
+  startTime: number
 }
 
-// All times are minutes after midnight, so 9:30 AM is 570.
 export type Stop = {
   id: string
   driverId: string
